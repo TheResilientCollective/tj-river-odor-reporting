@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Share Location – TJ River Odor Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px 24px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      text-align: center;
+    }
+    .icon { font-size: 48px; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+    p  { font-size: 0.95rem; color: #555; line-height: 1.5; margin-bottom: 24px; }
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background .15s;
+    }
+    button:active { background: #1558b0; }
+    button:disabled { background: #999; cursor: default; }
+    #status {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      min-height: 1.4em;
+      color: #444;
+    }
+    .success { color: #1a7a3c; font-weight: 600; }
+    .error   { color: #c0392b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📍</div>
+    <h1>Share Your Location</h1>
+    <p>
+      Your location helps map odor events in the Tijuana River area.
+      It will be anonymized before sharing publicly.
+    </p>
+    <button id="btn" onclick="getLocation()">Share My Location</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const token = new URLSearchParams(window.location.search).get('t') || '';
+    const status = document.getElementById('status');
+    const btn    = document.getElementById('btn');
+
+    if (!token) {
+      status.textContent = 'Invalid or expired link. Please use the link from your text message.';
+      status.className = 'error';
+      btn.disabled = true;
+    }
+
+    function getLocation() {
+      if (!navigator.geolocation) {
+        showError('Location is not supported by your browser. Text your cross-street instead.');
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = 'Getting your location…';
+      navigator.geolocation.getCurrentPosition(onSuccess, onError, {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      });
+    }
+
+    async function onSuccess(pos) {
+      status.textContent = 'Sending…';
+      try {
+        const resp = await fetch('/gps', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        });
+        if (resp.ok) {
+          status.innerHTML = '✓ Location shared! Check your texts for the next question.';
+          status.className = 'success';
+        } else if (resp.status === 410) {
+          showError('This link has expired. Please start a new report by texting us.');
+        } else {
+          showError('Something went wrong. Please text your nearest cross-street instead.');
+        }
+      } catch {
+        showError('Could not connect. Text your nearest cross-street instead (e.g., Palm & 13th).');
+      }
+    }
+
+    function onError(err) {
+      const msgs = {
+        1: 'Location access was denied. Text your cross-street instead.',
+        2: 'Location not available right now. Text your cross-street instead.',
+        3: 'Location request timed out. Text your cross-street instead.',
+      };
+      showError(msgs[err.code] || 'Location error. Text your cross-street instead.');
+    }
+
+    function showError(msg) {
+      status.textContent = msg;
+      status.className = 'error';
+      btn.disabled = false;
+      btn.textContent = 'Try Again';
+    }
+  </script>
+</body>
+</html>

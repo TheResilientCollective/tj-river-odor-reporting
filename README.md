@@ -10,12 +10,15 @@ Operated by [The Resilient Collective](https://theresilientcollective.org).
 
 A resident texts the reporting number and is walked through these steps:
 
-1. **Consent** — First-time users are asked to opt in. They can text STOP at any time.
-2. **Location** — A one-time GPS link is sent (expires in 15 min). If they prefer, they can type a cross-street instead (e.g., `Palm & 13th`).
-3. **Strength** — Rate the odor 1 (barely noticeable) to 5 (overwhelming).
-4. **Setting** — Are you indoors, outside near a street, or outside in the river valley?
-5. **Time** — Is this happening right now, or approximately when? (e.g., `2am`, `11:30pm`)
-6. **Group size** *(optional)* — How many people are with you? Or reply `skip`.
+1. **Language** — New users with US numbers (+1) choose English or Spanish. Mexican numbers (+52) default to Spanish automatically.
+2. **Consent** — First-time users are asked to opt in. They can text STOP at any time.
+3. **Location** — A one-time GPS link is sent (expires in 15 min). If they prefer, they can type a cross-street instead (e.g., `Palm & 13th` / `Palm y 13th`).
+4. **Strength** — Rate the odor 1 (barely noticeable) to 5 (overwhelming).
+5. **Setting** — Are you indoors, outside near a street, or outside in the river valley?
+6. **Time** — Is this happening right now, or approximately when? (e.g., `2am`, `11:30pm`, `ahora`)
+7. **Group size** *(optional)* — How many people are with you? Or reply `skip` / `omitir`.
+
+The language preference is saved permanently — returning users always get messages in their chosen language.
 
 The system records the report and replies with a confirmation. The same resident can report again the next night; observation periods run noon-to-noon.
 

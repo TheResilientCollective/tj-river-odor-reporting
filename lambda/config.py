@@ -1,4 +1,7 @@
+import json
 import os
+
+import boto3
 
 # AWS End User Messaging SMS — the OriginationIdentity can be a phone number
 # (E.164), phone number ID, phone number ARN, or pool ARN.
@@ -10,9 +13,20 @@ SESSIONS_TABLE = os.environ.get("SESSIONS_TABLE", "odor_sessions")
 GPS_TOKENS_TABLE = os.environ.get("GPS_TOKENS_TABLE", "odor_gps_tokens")
 
 EXPORT_BUCKET = os.environ.get("EXPORT_BUCKET", "")
-PHONE_ENCRYPTION_KEY = os.environ["PHONE_ENCRYPTION_KEY"]  # Fernet key, base64
 
 GPS_BASE_URL = os.environ["GPS_BASE_URL"]  # https://odor.resilientservice.mooo.com
+
+
+def _load_phone_encryption_key() -> str:
+    """Fetch Fernet key from Secrets Manager at cold start (cached per container)."""
+    secret_arn = os.environ["PHONE_ENCRYPTION_SECRET_ARN"]
+    client = boto3.client("secretsmanager")
+    resp = client.get_secret_value(SecretId=secret_arn)
+    return json.loads(resp["SecretString"])["fernet_key"]
+
+
+# Resolved once at Lambda cold start; subsequent invocations reuse the cached value.
+PHONE_ENCRYPTION_KEY: str = _load_phone_encryption_key()
 
 LOCAL_TZ = "America/Los_Angeles"
 SESSION_TTL_SECONDS = 7200       # 2 hours of inactivity

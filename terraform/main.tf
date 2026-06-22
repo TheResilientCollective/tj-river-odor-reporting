@@ -105,6 +105,11 @@ resource "aws_iam_role_policy" "lambda_policy" {
         Action   = ["sms-voice:SendTextMessage"]
         Resource = "*"
       },
+      {
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = aws_secretsmanager_secret.phone_encryption_key.arn
+      },
     ]
   })
 }
@@ -122,10 +127,10 @@ resource "aws_lambda_function" "odor_handler" {
 
   environment {
     variables = {
-      SMS_ORIGINATION_IDENTITY = var.sms_origination_identity
-      PHONE_ENCRYPTION_KEY     = var.phone_encryption_key
-      GPS_BASE_URL             = var.gps_base_url
-      EXPORT_BUCKET            = var.export_bucket
+      SMS_ORIGINATION_IDENTITY    = var.sms_origination_identity
+      PHONE_ENCRYPTION_SECRET_ARN = aws_secretsmanager_secret.phone_encryption_key.arn
+      GPS_BASE_URL                = var.gps_base_url
+      EXPORT_BUCKET               = var.export_bucket
     }
   }
 }
@@ -168,6 +173,18 @@ resource "aws_lambda_permission" "api_gateway" {
   function_name = aws_lambda_function.odor_handler.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.odor_api.execution_arn}/*/*"
+}
+
+# ── Secrets Manager — phone number encryption key ─────────────────────────────
+
+resource "aws_secretsmanager_secret" "phone_encryption_key" {
+  name        = "odor-reporting/phone-encryption-key"
+  description = "Fernet key for encrypting phone numbers stored in DynamoDB"
+}
+
+resource "aws_secretsmanager_secret_version" "phone_encryption_key" {
+  secret_id     = aws_secretsmanager_secret.phone_encryption_key.id
+  secret_string = jsonencode({ fernet_key = var.phone_encryption_key })
 }
 
 # ── SNS topic for End User Messaging two-way SMS → Lambda ─────────────────────

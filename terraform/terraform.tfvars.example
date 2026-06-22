@@ -1,0 +1,27 @@
+# Copy this file to terraform.tfvars and fill in the values.
+# terraform.tfvars is gitignored — never commit it.
+
+# AWS region to deploy into.
+aws_region = "us-west-2"
+
+# Your AWS End User Messaging SMS phone number.
+# Accepted formats: E.164 (+16195550100), phone number ID, phone number ARN, or pool ARN.
+# Get this from: AWS Console → End User Messaging SMS → Phone numbers
+sms_origination_identity = "arn:aws:sms-voice:us-west-2:123456789012:phone-number/phone-abc123"
+
+# Fernet symmetric encryption key for phone numbers stored in DynamoDB.
+# Generate one with:
+#   python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# This is stored in AWS Secrets Manager by Terraform — not in Lambda env vars.
+phone_encryption_key = "REPLACE_WITH_GENERATED_FERNET_KEY="
+
+# HTTPS base URL for the GPS capture page served by API Gateway.
+# NOTE: On first deploy this isn't known yet. Use a two-pass approach:
+#   1. Deploy with a placeholder: gps_base_url = "https://placeholder.example.com"
+#   2. Run: terraform -chdir=terraform output api_gateway_url
+#   3. Update this value and redeploy: ./deploy.sh --apply
+gps_base_url = "https://abc123xyz.execute-api.us-west-2.amazonaws.com"
+
+# Optional: S3 bucket name for public anonymized CSV exports.
+# Leave empty to skip S3 upload in the export script.
+# export_bucket = "tj-river-odor-data-public"

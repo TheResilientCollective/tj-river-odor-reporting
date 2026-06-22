@@ -15,3 +15,13 @@ output "lambda_function_name" {
 output "observations_table" {
   value = aws_dynamodb_table.observations.name
 }
+
+output "phone_encryption_secret_arn" {
+  value       = aws_secretsmanager_secret.phone_encryption_key.arn
+  description = "ARN of the Secrets Manager secret storing the Fernet encryption key"
+}
+
+output "phone_encryption_secret_name" {
+  value       = aws_secretsmanager_secret.phone_encryption_key.name
+  description = "Name of the Secrets Manager secret — use to rotate the key via console or CLI"
+}
